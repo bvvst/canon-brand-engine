@@ -187,7 +187,9 @@ export async function loadFontById(id: string): Promise<opentype.Font | null> {
   const spec = getFontSpecById(id);
   const promise = (async () => {
     try {
-      const res = await fetch(`/fonts/${spec.file}`);
+      const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+      const prefix = base.endsWith('/') ? base : `${base}/`;
+      const res = await fetch(`${prefix}fonts/${spec.file}`);
       if (!res.ok) return null;
       const buf = await res.arrayBuffer();
       const parsed = opentype.parse(buf);
